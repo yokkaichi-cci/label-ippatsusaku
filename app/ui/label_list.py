@@ -18,13 +18,11 @@ from PyQt6.QtGui import QFont
 from app.database.models import get_session, LabelBatch
 from app.ui.pagination_bar import PaginationBar
 from app.ui.theme import (
-    BTN_PRIMARY, BTN_DANGER, BTN_OUTLINE,
-    TABLE_STYLE, PAGE_TITLE_STYLE, PAGE_MARGIN,
-    C_TEXT_SUB, BTN_H, BTN_H_SM, ROW_H,
-    font_page_title, C_SUCCESS, C_SUCCESS_HOVER,
-    C_PRIMARY, C_PRIMARY_HOVER, C_PRIMARY_LIGHT, C_PRIMARY_BORDER,
-    C_BORDER, C_BORDER_DARK, C_TEXT, C_TEXT_MUTED, C_BG,
-    FONT_FAMILY,
+    BTN_DANGER, BTN_H, BTN_H_SM, BTN_OUTLINE, C_BG, C_BG_ALT, C_BORDER,
+    C_BORDER_DARK, C_HIGHLIGHT, C_PRIMARY, C_PRIMARY_BORDER, C_PRIMARY_HOVER,
+    C_PRIMARY_LIGHT, C_SURFACE, C_TEXT, C_TEXT_LINK,
+    C_TEXT_MUTED, C_TEXT_SUB, FONT_FAMILY, PAGE_MARGIN, PAGE_TITLE_STYLE,
+    TABLE_STYLE, font_page_title,
 )
 from app.ui.widgets import CheckableHeader, MODE_LABEL
 
@@ -43,7 +41,7 @@ class _ModeCard(QFrame):
     clicked = pyqtSignal(str)   # 引数: mode キー
 
     _STYLE_NORMAL = (
-        f"QFrame {{ background: white; border: 1.5px solid {C_BORDER}; "
+        f"QFrame {{ background: {C_SURFACE}; border: 1.5px solid {C_BORDER}; "
         f"border-radius: 10px; }}"
     )
     _STYLE_HOVER = (
@@ -76,7 +74,7 @@ class _ModeCard(QFrame):
         text_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
         text_lbl.setWordWrap(True)
         text_lbl.setStyleSheet(
-            f"font-size: 11px; color: #374151; background: transparent; "
+            f"font-size: 11px; color: {C_TEXT}; background: transparent; "
             f"border: none; font-family: '{FONT_FAMILY}';"
         )
         text_lbl.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
@@ -133,7 +131,7 @@ class LabelListWidget(QWidget):
 
         # ── 何を作りますか？カード ────────────────────────────────────
         start_lbl = QLabel("何を作りますか？")
-        start_lbl.setStyleSheet("font-size: 13px; font-weight: bold; color: #334155;")
+        start_lbl.setStyleSheet(f"font-size: 13px; font-weight: bold; color: {C_TEXT};")
         layout.addWidget(start_lbl)
 
         cards_row = QHBoxLayout()
@@ -164,8 +162,8 @@ class LabelListWidget(QWidget):
         self._search_edit.setFixedHeight(32)
         self._search_edit.setStyleSheet(
             f"QLineEdit {{ border: 1px solid {C_BORDER_DARK}; border-radius: 5px; "
-            f"padding: 0 10px; font-size: 13px; background: white; }}"
-            f"QLineEdit:focus {{ border-color: {C_PRIMARY}; }}"
+            f"padding: 0 10px; font-size: 13px; background: {C_SURFACE}; }}"
+            f"QLineEdit:focus {{ border-color: {C_TEXT_LINK}; }}"
         )
         self._search_edit.setClearButtonEnabled(True)
         self._search_edit.textChanged.connect(self._apply_filter)
@@ -175,8 +173,8 @@ class LabelListWidget(QWidget):
         self._mode_filter.setFixedWidth(160)
         self._mode_filter.setStyleSheet(
             f"QComboBox {{ border: 1px solid {C_BORDER_DARK}; border-radius: 5px; "
-            f"padding: 0 8px; font-size: 13px; background: white; }}"
-            f"QComboBox:focus {{ border-color: {C_PRIMARY}; }}"
+            f"padding: 0 8px; font-size: 13px; background: {C_SURFACE}; }}"
+            f"QComboBox:focus {{ border-color: {C_TEXT_LINK}; }}"
             f"QComboBox::drop-down {{ border: none; width: 24px; }}"
         )
         self._mode_filter.addItem("モード: すべて", "")
@@ -230,11 +228,11 @@ class LabelListWidget(QWidget):
         self.table.verticalHeader().setVisible(False)
         self.table.verticalHeader().setDefaultSectionSize(42)
         self.table.verticalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Fixed)
-        self.table.setStyleSheet(TABLE_STYLE + """
-            QScrollBar:vertical { width: 8px; background: #F0F0F0; border: none; }
-            QScrollBar::handle:vertical { background: #CBD5E1; border-radius: 4px; min-height: 40px; }
-            QScrollBar::handle:vertical:hover { background: #94A3B8; }
-            QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0px; }
+        self.table.setStyleSheet(TABLE_STYLE + f"""
+            QScrollBar:vertical {{ width: 8px; background: {C_BG_ALT}; border: none; }}
+            QScrollBar::handle:vertical {{ background: {C_BORDER_DARK}; border-radius: 4px; min-height: 40px; }}
+            QScrollBar::handle:vertical:hover {{ background: {C_TEXT_MUTED}; }}
+            QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{ height: 0px; }}
         """)
         self.table.itemClicked.connect(self._on_item_clicked)
         self.table.doubleClicked.connect(self._on_double_click)
@@ -266,12 +264,12 @@ class LabelListWidget(QWidget):
 
         self._empty_title = QLabel("まだラベルがありません")
         self._empty_title.setStyleSheet(
-            "font-size: 16px; font-weight: bold; color: #334155;"
+            f"font-size: 16px; font-weight: bold; color: {C_TEXT};"
         )
         self._empty_title.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         self._empty_sub = QLabel("「＋ 新規作成」からラベルを作成できます")
-        self._empty_sub.setStyleSheet("font-size: 13px; color: #64748B;")
+        self._empty_sub.setStyleSheet(f"font-size: 13px; color: {C_TEXT_SUB};")
         self._empty_sub.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         self._empty_btn = QPushButton("＋ 新規作成")
@@ -437,10 +435,10 @@ class LabelListWidget(QWidget):
             btn_pdf.setEnabled(pdf_exists)
             btn_pdf.setStyleSheet(
                 f"QPushButton {{ background: {C_PRIMARY_LIGHT if pdf_exists else C_BG}; "
-                f"color: {C_PRIMARY if pdf_exists else C_TEXT_MUTED}; "
+                f"color: {C_TEXT_LINK if pdf_exists else C_TEXT_MUTED}; "
                 f"border: 1px solid {C_PRIMARY_BORDER if pdf_exists else C_BORDER}; "
                 f"border-radius: 5px; font-size: 12px; padding: 0 8px; }}"
-                f"QPushButton:hover:enabled {{ background: #DBEAFE; }}"
+                f"QPushButton:hover:enabled {{ background: {C_HIGHLIGHT}; }}"
             )
             btn_pdf.setToolTip(b.pdf_path if pdf_exists else "PDFがまだ出力されていません")
             btn_pdf.clicked.connect(lambda _, p=b.pdf_path: self._open_pdf(p))

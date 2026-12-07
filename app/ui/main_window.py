@@ -7,6 +7,7 @@ from PyQt6.QtWidgets import QMainWindow, QWidget, QVBoxLayout, QMessageBox, QLab
 from PyQt6.QtGui import QAction
 from PyQt6.QtCore import QSettings
 
+from app.ui.theme import C_BG, C_BORDER, C_TEXT_MUTED, C_TEXT_SUB
 from app.ui.update_banner import UpdateBanner
 from app.ui.label_list import LabelListWidget
 from app.version import __version__
@@ -57,14 +58,14 @@ class MainWindow(QMainWindow):
     def _setup_statusbar(self):
         sb = self.statusBar()
         sb.setStyleSheet(
-            "QStatusBar { background: #F8FAFC; border-top: 1px solid #E2E8F0; "
-            "font-size: 12px; color: #64748B; }"
+            f"QStatusBar {{ background: {C_BG}; border-top: 1px solid {C_BORDER}; "
+            f"font-size: 12px; color: {C_TEXT_SUB}; }}"
             "QStatusBar::item { border: none; }"
         )
 
         # 右側固定：バージョン表示
         ver_lbl = QLabel(f"v{__version__}")
-        ver_lbl.setStyleSheet("color: #94A3B8; font-size: 11px; padding: 0 8px;")
+        ver_lbl.setStyleSheet(f"color: {C_TEXT_MUTED}; font-size: 11px; padding: 0 8px;")
         sb.addPermanentWidget(ver_lbl)
 
         # 初期メッセージ

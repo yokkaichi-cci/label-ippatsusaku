@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+from app.ui.theme import C_SURFACE, C_TEXT_LINK
 from PyQt6.QtWidgets import (
     QHeaderView, QStyle, QStyleOptionButton,
     QTableWidget, QPlainTextEdit, QAbstractItemDelegate, QStyledItemDelegate,
@@ -111,7 +112,7 @@ class MultilineDelegate(QStyledItemDelegate):
         editor = QPlainTextEdit(parent)
         editor.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         editor.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        editor.setStyleSheet("background: white; border: 1px solid #2563EB;")
+        editor.setStyleSheet(f"background: {C_SURFACE}; border: 1px solid {C_TEXT_LINK};")
         return editor
 
     def setEditorData(self, editor, index):

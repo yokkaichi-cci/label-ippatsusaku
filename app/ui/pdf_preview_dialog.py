@@ -19,7 +19,9 @@ from PyQt6.QtWidgets import (
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QImage, QPixmap
 
-from app.ui.theme import BTN_OUTLINE, C_TEXT_SUB
+from app.ui.theme import (
+    BTN_OUTLINE, C_BG, C_BORDER_DARK, C_SURFACE, C_TEXT_SUB,
+)
 
 
 class PdfPreviewDialog(QDialog):
@@ -140,9 +142,9 @@ class PdfPreviewDialog(QDialog):
         btn_close = QPushButton("閉じる")
         btn_close.setFixedHeight(36)
         btn_close.setStyleSheet(
-            f"QPushButton {{ color: {C_TEXT_SUB}; border: 1px solid #D1D5DB; "
-            f"border-radius: 5px; background: white; padding: 0 20px; }}"
-            f"QPushButton:hover {{ background: #F9FAFB; }}"
+            f"QPushButton {{ color: {C_TEXT_SUB}; border: 1px solid {C_BORDER_DARK}; "
+            f"border-radius: 5px; background: {C_SURFACE}; padding: 0 20px; }}"
+            f"QPushButton:hover {{ background: {C_BG}; }}"
         )
         btn_close.clicked.connect(self.accept)
         foot.addStretch()

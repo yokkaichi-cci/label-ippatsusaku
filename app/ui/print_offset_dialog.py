@@ -8,7 +8,7 @@ from PyQt6.QtCore import Qt
 
 from app.services.label_pdf_service import LABEL_LAYOUTS
 from app.utils.app_config import get_label_offset, save_label_offset
-from app.ui.theme import BTN_PRIMARY
+from app.ui.theme import BTN_PRIMARY, C_TEXT_SUB
 
 _EXCLUDED_LAYOUT_KEYS = {"a4_4split"}
 
@@ -42,7 +42,7 @@ class PrintOffsetDialog(QDialog):
         root.setContentsMargins(16, 16, 16, 16)
 
         desc = QLabel(_DESC)
-        desc.setStyleSheet("color: #555; font-size: 11px;")
+        desc.setStyleSheet(f"color: {C_TEXT_SUB}; font-size: 11px;")
         desc.setWordWrap(True)
         root.addWidget(desc)
 

@@ -3,6 +3,7 @@
 アップデート通知バー。MainWindow の上部に差し込む。
 状態: hidden → 「ダウンロード」ボタン → プログレスバー → 「今すぐ更新」ボタン
 """
+from app.ui.theme import C_WARN_BG, C_WARN_BORDER, C_WARN_TEXT
 from PyQt6.QtWidgets import (
     QWidget, QHBoxLayout, QLabel, QPushButton, QProgressBar,
 )
@@ -51,14 +52,14 @@ class UpdateBanner(QWidget):
 
     def _init_ui(self):
         self.setStyleSheet(
-            "background: #FEF9C3; border-bottom: 1px solid #FDE047;"
+            f"background: {C_WARN_BG}; border-bottom: 1px solid {C_WARN_BORDER};"
         )
         self.setFixedHeight(40)
         layout = QHBoxLayout(self)
         layout.setContentsMargins(12, 0, 12, 0)
 
         self._lbl = QLabel()
-        self._lbl.setStyleSheet("color: #713F12; font-size: 12px;")
+        self._lbl.setStyleSheet(f"color: {C_WARN_TEXT}; font-size: 12px;")
 
         self._btn_dl = QPushButton("ダウンロード")
         self._btn_dl.setFixedHeight(28)

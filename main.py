@@ -4,7 +4,6 @@ import os
 from PyQt6.QtWidgets import QApplication
 from PyQt6.QtGui import QFont, QIcon
 from app.database.models import init_db
-from app.ui.main_window import MainWindow
 
 
 def _app_icon() -> QIcon:
@@ -15,6 +14,10 @@ def _app_icon() -> QIcon:
 
 def main():
     app = QApplication(sys.argv)
+    from app.ui.theme import apply_application_theme
+    from app.ui.main_window import MainWindow
+
+    apply_application_theme(app)
     app.setFont(QFont("Meiryo UI", 10))
     app.setWindowIcon(_app_icon())
     init_db()

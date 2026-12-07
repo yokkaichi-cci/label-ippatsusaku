@@ -24,12 +24,10 @@ from app.services.label_pdf_service import (
     FONT_OPTIONS, DEFAULT_FONT_KEY,
 )
 from app.ui.theme import (
-    BTN_PRIMARY, BTN_OUTLINE,
-    BTN_TB_OUTLINE, BTN_TB_DANGER,
-    seg_btn_style, STEP_STYLES,
-    INFO_BANNER,
-    C_PRIMARY, C_TEXT_MUTED,
-    FONT_FAMILY,
+    BTN_OUTLINE, BTN_PRIMARY, BTN_TB_DANGER, BTN_TB_OUTLINE, C_BG_ALT, C_BORDER_DARK,
+    C_HIGHLIGHT, C_INVALID_BG, C_REQUIRED_BG, C_SUCCESS_BG, C_SUCCESS_BORDER,
+    C_SUCCESS_TEXT, C_SURFACE, C_TEXT, C_TEXT_LINK, C_TEXT_SUB, FONT_FAMILY,
+    INFO_BANNER, STEP_STYLES, seg_btn_style,
 )
 from app.ui.widgets import CheckableHeader, DraggableTable, MultilineDelegate
 from app.ui.column_mapping_dialog import ColumnMappingDialog
@@ -162,8 +160,8 @@ class DirectLabelDialog(QDialog):
         )
         banner.setWordWrap(True)
         banner.setStyleSheet(
-            "background: #F0FDF4; border: 1px solid #86EFAC; "
-            "border-radius: 4px; padding: 6px 12px; font-size: 12px; color: #166534;"
+            f"background: {C_SUCCESS_BG}; border: 1px solid {C_SUCCESS_BORDER}; "
+            f"border-radius: 4px; padding: 6px 12px; font-size: 12px; color: {C_SUCCESS_TEXT};"
         )
         return banner
 
@@ -180,9 +178,9 @@ class DirectLabelDialog(QDialog):
         self._data_name_edit.setPlaceholderText("例）〇〇部会、〇〇視察研修会")
         self._data_name_edit.setFixedHeight(34)
         self._data_name_edit.setStyleSheet(
-            f"QLineEdit {{ border: 1px solid #D1D5DB; border-radius: 5px; "
+            f"QLineEdit {{ border: 1px solid {C_BORDER_DARK}; border-radius: 5px; "
             f"padding: 0 8px; font-size: 13px; font-family: '{FONT_FAMILY}'; }}"
-            f"QLineEdit:focus {{ border-color: {C_PRIMARY}; }}"
+            f"QLineEdit:focus {{ border-color: {C_TEXT_LINK}; }}"
         )
         row.addWidget(name_lbl)
         row.addWidget(self._data_name_edit)
@@ -194,7 +192,7 @@ class DirectLabelDialog(QDialog):
         row.setSpacing(10)
 
         mode_lbl = QLabel("モード")
-        mode_lbl.setStyleSheet(f"font-size: 12px; color: #475569;")
+        mode_lbl.setStyleSheet(f"font-size: 12px; color: {C_TEXT_SUB};")
         mode_lbl.setFixedWidth(44)
 
         def _seg(label: str, pos: str) -> QPushButton:
@@ -286,7 +284,7 @@ class DirectLabelDialog(QDialog):
             f.setFrameShape(QFrame.Shape.VLine)
             f.setFixedWidth(1)
             f.setFixedHeight(20)
-            f.setStyleSheet("color: #CBD5E1;")
+            f.setStyleSheet(f"color: {C_BORDER_DARK};")
             return f
 
         # グループA：取込
@@ -373,9 +371,9 @@ class DirectLabelDialog(QDialog):
 
         self.table.setAlternatingRowColors(True)
         self.table.setStyleSheet(
-            "QTableWidget::item:selected { background-color: #DBEAFE; color: black; }"
-            "QTableWidget::item:selected:active { background-color: #DBEAFE; color: black; }"
-            "QTableWidget::item:hover { background-color: #DBEAFE; color: black; }"
+            f"QTableWidget::item:selected {{ background-color: {C_HIGHLIGHT}; color: {C_TEXT}; }}"
+            f"QTableWidget::item:selected:active {{ background-color: {C_HIGHLIGHT}; color: {C_TEXT}; }}"
+            f"QTableWidget::item:hover {{ background-color: {C_HIGHLIGHT}; color: {C_TEXT}; }}"
         )
         self.table.verticalHeader().setDefaultSectionSize(32)
         self.table.verticalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Fixed)
@@ -401,11 +399,11 @@ class DirectLabelDialog(QDialog):
         save_icon.setStyleSheet("font-size: 13px;")
 
         save_title = QLabel("保存先:")
-        save_title.setStyleSheet("font-size: 12px; color: #64748B;")
+        save_title.setStyleSheet(f"font-size: 12px; color: {C_TEXT_SUB};")
 
         self._save_path_lbl = QLabel()
         self._save_path_lbl.setStyleSheet(
-            f"font-size: 12px; color: {C_PRIMARY}; "
+            f"font-size: 12px; color: {C_TEXT_LINK}; "
             "text-decoration: underline; cursor: pointer;"
         )
         self._save_path_lbl.setToolTip("クリックしてフォルダを変更")
@@ -416,9 +414,9 @@ class DirectLabelDialog(QDialog):
         btn_change = QPushButton("変更")
         btn_change.setFixedHeight(24)
         btn_change.setStyleSheet(
-            "QPushButton { font-size: 11px; color: #475569; background: white; "
-            "border: 1px solid #CBD5E1; border-radius: 3px; padding: 0 8px; }"
-            "QPushButton:hover { background: #F1F5F9; }"
+            f"QPushButton {{ font-size: 11px; color: {C_TEXT_SUB}; background: {C_SURFACE}; "
+            f"border: 1px solid {C_BORDER_DARK}; border-radius: 3px; padding: 0 8px; }}"
+            f"QPushButton:hover {{ background: {C_BG_ALT}; }}"
         )
         btn_change.clicked.connect(self._change_save_dir)
 
@@ -433,16 +431,16 @@ class DirectLabelDialog(QDialog):
         foot = QHBoxLayout()
 
         self._count_lbl = QLabel("0 件")
-        self._count_lbl.setStyleSheet("color: #64748B; font-size: 12px;")
+        self._count_lbl.setStyleSheet(f"color: {C_TEXT_SUB}; font-size: 12px;")
 
         self._chk_barcode = QCheckBox("カスタマバーコードを印字する")
-        self._chk_barcode.setStyleSheet("font-size: 12px; color: #475569;")
+        self._chk_barcode.setStyleSheet(f"font-size: 12px; color: {C_TEXT_SUB};")
         self._chk_barcode.toggled.connect(self._on_barcode_toggled)
         self._chk_barcode.setVisible(False)   # 機能一時無効化
 
         def _lbl(text: str) -> QLabel:
             l = QLabel(text)
-            l.setStyleSheet("color: #475569; font-size: 12px;")
+            l.setStyleSheet(f"color: {C_TEXT_SUB}; font-size: 12px;")
             return l
 
         self._layout_combo = QComboBox()
@@ -475,9 +473,9 @@ class DirectLabelDialog(QDialog):
         btn_cancel = QPushButton("閉じる")
         btn_cancel.setFixedHeight(36)
         btn_cancel.setStyleSheet(
-            "QPushButton { color: #64748B; border: 1px solid #CBD5E1; "
-            "border-radius: 4px; background: white; padding: 0 16px; }"
-            "QPushButton:hover { background: #F1F5F9; }"
+            f"QPushButton {{ color: {C_TEXT_SUB}; border: 1px solid {C_BORDER_DARK}; "
+            f"border-radius: 4px; background: {C_SURFACE}; padding: 0 16px; }}"
+            f"QPushButton:hover {{ background: {C_BG_ALT}; }}"
         )
         btn_cancel.clicked.connect(self.reject)
 
@@ -547,7 +545,7 @@ class DirectLabelDialog(QDialog):
                 arrow = QLabel("›")
                 arrow.setAlignment(Qt.AlignmentFlag.AlignCenter)
                 arrow.setFixedWidth(16)
-                arrow.setStyleSheet("color: #CBD5E1; font-size: 16px;")
+                arrow.setStyleSheet(f"color: {C_BORDER_DARK}; font-size: 16px;")
                 layout.addWidget(arrow)
 
         layout.addStretch()
@@ -614,16 +612,16 @@ class DirectLabelDialog(QDialog):
         else:
             item.setText(code)
         if warn:
-            item.setBackground(QColor('#FFF59D'))
+            item.setBackground(QColor(C_INVALID_BG))
             item.setToolTip("住所から自動取得できませんでした。手入力で修正してください。")
         else:
-            item.setBackground(QColor('white'))
+            item.setBackground(QColor(C_SURFACE))
             item.setToolTip("")
 
     def _on_item_changed(self, item: QTableWidgetItem):
         if item.column() == self.COL_BC_ADDR:
             from PyQt6.QtGui import QColor
-            item.setBackground(QColor('white'))
+            item.setBackground(QColor(C_SURFACE))
             item.setToolTip("")
 
     # ── 行データ ヘルパー ───────────────────────────────────────────────
@@ -929,7 +927,7 @@ class DirectLabelDialog(QDialog):
 
     def _apply_required_bg_to_row(self, row: int):
         required = self._REQUIRED_COLS.get(self._current_mode(), set())
-        pink = QBrush(QColor("#FFF0F3"))
+        pink = QBrush(QColor(C_REQUIRED_BG))
         for col in range(self.COL_COMPANY, self.COL_BC_ADDR):
             item = self.table.item(row, col)
             if item:

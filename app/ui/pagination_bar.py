@@ -5,6 +5,8 @@ from PyQt6.QtWidgets import (
 )
 from PyQt6.QtCore import Qt, pyqtSignal
 
+from app.ui.theme import C_BORDER_DARK, C_PRIMARY_LIGHT, C_SURFACE, C_TEXT_MUTED, C_TEXT_SUB
+
 
 class PaginationBar(QWidget):
     """ページネーション制御バー。changed シグナルでページ/件数変更を通知する。"""
@@ -23,9 +25,9 @@ class PaginationBar(QWidget):
         layout.setSpacing(6)
 
         _nav_btn_style = (
-            "QPushButton { border: 1px solid #BDBDBD; border-radius: 3px; padding: 0 10px; }"
-            "QPushButton:hover { background: #E3F2FD; }"
-            "QPushButton:disabled { color: #BDBDBD; }"
+            f"QPushButton {{ border: 1px solid {C_BORDER_DARK}; border-radius: 3px; padding: 0 10px; }}"
+            f"QPushButton:hover {{ background: {C_PRIMARY_LIGHT}; }}"
+            f"QPushButton:disabled {{ color: {C_TEXT_MUTED}; }}"
         )
 
         self._btn_prev = QPushButton("< 前へ")
@@ -36,7 +38,7 @@ class PaginationBar(QWidget):
         self._lbl = QLabel("1 / 1 ページ")
         self._lbl.setFixedHeight(28)
         self._lbl.setAlignment(Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignHCenter)
-        self._lbl.setStyleSheet("color: #555; font-size: 12px;")
+        self._lbl.setStyleSheet(f"color: {C_TEXT_SUB}; font-size: 12px;")
 
         self._btn_next = QPushButton("次へ >")
         self._btn_next.setFixedHeight(28)
@@ -46,10 +48,10 @@ class PaginationBar(QWidget):
         self._size_combo = QComboBox()
         self._size_combo.setFixedHeight(28)
         self._size_combo.setStyleSheet(
-            "QComboBox { border: 1px solid #BDBDBD; border-radius: 3px; "
-            "padding: 0 4px; font-size: 12px; color: #555; background: white; }"
+            f"QComboBox {{ border: 1px solid {C_BORDER_DARK}; border-radius: 3px; "
+            f"padding: 0 4px; font-size: 12px; color: {C_TEXT_SUB}; background: {C_SURFACE}; }}"
             "QComboBox::drop-down { subcontrol-origin: padding; subcontrol-position: top right; "
-            "width: 16px; border-left: 1px solid #BDBDBD; }"
+            f"width: 16px; border-left: 1px solid {C_BORDER_DARK}; }}"
         )
         self._size_combo.blockSignals(True)
         for s in [50, 100, 200]:
@@ -60,7 +62,7 @@ class PaginationBar(QWidget):
         self._total_lbl = QLabel("全 0 件")
         self._total_lbl.setFixedHeight(28)
         self._total_lbl.setAlignment(Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft)
-        self._total_lbl.setStyleSheet("color: #555; font-size: 12px;")
+        self._total_lbl.setStyleSheet(f"color: {C_TEXT_SUB}; font-size: 12px;")
 
         layout.addWidget(self._btn_prev)
         layout.addWidget(self._lbl)
@@ -68,7 +70,7 @@ class PaginationBar(QWidget):
         layout.addStretch()
         size_lbl = QLabel("表示件数:")
         size_lbl.setFixedHeight(28)
-        size_lbl.setStyleSheet("color: #555; font-size: 12px;")
+        size_lbl.setStyleSheet(f"color: {C_TEXT_SUB}; font-size: 12px;")
         layout.addWidget(size_lbl)
         layout.addWidget(self._size_combo)
         layout.addWidget(self._total_lbl)

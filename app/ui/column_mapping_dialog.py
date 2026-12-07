@@ -13,6 +13,7 @@ from PyQt6.QtWidgets import (
 )
 from PyQt6.QtCore import Qt
 
+from app.ui.theme import C_TEXT_MUTED
 from app.utils.label_import import (
     _normalize, _DIR_COMPANY, _DIR_COMPANY2, _DIR_KANA, _DIR_POSTAL,
     _DIR_ADDR1, _DIR_ADDR2, _DIR_TITLE, _DIR_PERSON,
@@ -100,7 +101,7 @@ class ColumnMappingDialog(QDialog):
             if required:
                 suffix = " <span style='color:red'>*</span>"
             elif hint:
-                suffix = (f" <span style='color:#94A3B8; font-size:11px'>"
+                suffix = (f" <span style='color:{C_TEXT_MUTED}; font-size:11px'>"
                           f"（{hint}）</span>")
             else:
                 suffix = ""
