@@ -549,3 +549,33 @@ def test_generate_label_pdf_start_slot_ignored_for_a4_4split():
 
     assert len(captured_runs[0]) > 0
     assert captured_runs[0] == captured_runs[1]
+
+
+@pytest.mark.parametrize("mode", ["normal", "no_person", "simple"])
+@pytest.mark.parametrize("company", ["サンプル商事", "サンプル商事" * 4 + "\n第二事業所" * 2])
+def test_organization_suffix_shares_last_company_line_and_font(mode, company):
+    from unittest.mock import Mock
+    from reportlab.pdfbase.pdfmetrics import stringWidth
+
+    canvas = Mock()
+    w, h = 70 * mm, 42.3 * mm
+    if mode == "normal":
+        svc._draw_normal(canvas, 0, 0, w, h, company, "", "", "", "", "")
+    elif mode == "no_person":
+        svc._draw_no_person(canvas, 0, 0, w, h, company, "", "", "")
+    else:
+        svc._draw_simple(canvas, 0, 0, w, h, company)
+
+    font = size = None
+    drawn = []
+    for call in canvas.method_calls:
+        if call[0] == "setFont":
+            font, size = call.args
+        elif call[0] == "drawString":
+            x, _, text = call.args
+            drawn.append((text, font, size))
+            assert x + stringWidth(text, font, size) <= w
+    assert "".join(text for text, _, _ in drawn) == company.replace("\n", "") + " 御中"
+    last_text, last_font, last_size = drawn[-1]
+    assert last_text.endswith(" 御中") and last_text != " 御中"
+    assert {(font, size) for _, font, size in drawn} == {(last_font, last_size)}

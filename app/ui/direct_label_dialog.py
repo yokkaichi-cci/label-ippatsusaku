@@ -12,7 +12,7 @@ from PyQt6.QtWidgets import (
     QMessageBox, QFileDialog,
     QComboBox, QLineEdit, QSpinBox,
     QApplication, QProgressDialog,
-    QCheckBox, QWidget, QFrame, QMenu,
+    QCheckBox, QWidget, QFrame, QMenu, QDialogButtonBox, QPlainTextEdit,
 )
 from PyQt6.QtCore import Qt, QEvent, QPoint, QThread, pyqtSignal
 from PyQt6.QtGui import QBrush, QColor, QKeySequence, QShortcut, QAction
@@ -126,6 +126,7 @@ class DirectLabelDialog(QDialog):
         self._loading_batch: bool = False
         self._undo_stack: list = []
         self.setWindowTitle("宛名ラベル 新規作成" if batch_id is None else "宛名ラベル 編集")
+        self.setWindowFlag(Qt.WindowType.WindowMaximizeButtonHint, True)
         self.setMinimumSize(940, 580)
         self.resize(1020, 640)
         self._init_ui()
@@ -905,25 +906,44 @@ class DirectLabelDialog(QDialog):
             return True
         bad = []
         for row in checked_rows:
-            missing = [self._COLS[col][0] for col in required
+            missing = [self._COLS[col][0] for col in sorted(required)
                        if not (self.table.item(row, col) and
                                self.table.item(row, col).text().strip())]
             if missing:
-                company = (self.table.item(row, self.COL_COMPANY) or
-                           QTableWidgetItem()).text().strip() or "（空白）"
-                bad.append(f"行 {row + 1}　{company}：{', '.join(missing)} が未入力")
+                identifying_fields = (self.COL_COMPANY, self.COL_COMPANY2, self.COL_PERSON,
+                                      self.COL_ADDR1, self.COL_ADDR2, self.COL_POSTAL)
+                parts = []
+                for col in identifying_fields:
+                    item = self.table.item(row, col)
+                    if item and item.text().strip():
+                        parts.append(" ".join(item.text().split()))
+                recipient = " ／ ".join(parts) or "（宛先情報なし）"
+                bad.append(f"行 {row + 1}　{recipient}：{', '.join(missing)} が未入力")
         if not bad:
             return True
-        detail = "\n".join(bad[:15])
-        if len(bad) > 15:
-            detail += f"\n… 他 {len(bad) - 15} 件"
-        reply = QMessageBox.warning(
-            self, "必須項目が未入力の行があります",
-            f"以下の行に必須項目の未入力があります。\n\n{detail}\n\n"
-            "このまま出力しますか？",
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel,
+
+        dialog = QDialog(self)
+        dialog.setWindowTitle("必須項目が未入力の行があります")
+        dialog.resize(680, 380)
+        layout = QVBoxLayout(dialog)
+        layout.addWidget(QLabel(f"{len(bad)} 件の宛先に未入力の必須項目があります。"))
+
+        details = QPlainTextEdit()
+        details.setReadOnly(True)
+        details.setPlainText("\n".join(bad))
+        layout.addWidget(details)
+
+        buttons = QDialogButtonBox(
+            QDialogButtonBox.StandardButton.Yes | QDialogButtonBox.StandardButton.Cancel
         )
-        return reply == QMessageBox.StandardButton.Yes
+        buttons.button(QDialogButtonBox.StandardButton.Yes).setText("このまま出力")
+        cancel = buttons.button(QDialogButtonBox.StandardButton.Cancel)
+        cancel.setDefault(True)
+        buttons.accepted.connect(dialog.accept)
+        buttons.rejected.connect(dialog.reject)
+        layout.addWidget(buttons)
+        cancel.setFocus()
+        return dialog.exec() == QDialog.DialogCode.Accepted
 
     def _apply_required_bg_to_row(self, row: int):
         required = self._REQUIRED_COLS.get(self._current_mode(), set())

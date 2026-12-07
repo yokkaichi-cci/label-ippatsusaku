@@ -302,6 +302,28 @@ def _split_line(text: str, font: str, fs: float, max_w: float) -> tuple[str, str
     return text[:lo], text[lo:]
 
 
+_ORGANIZATION_SUFFIX = " 御中"
+
+
+def _wrap_company(company: str, font: str, fs: float, width: float,
+                  suffix: str = "") -> list[str]:
+    segments = [line.strip() for line in company.splitlines() if line.strip()]
+    lines = []
+    for index, segment in enumerate(segments):
+        ending = suffix if index == len(segments) - 1 else ""
+        remaining = segment
+        while remaining:
+            if stringWidth(remaining + ending, font, fs) <= width:
+                lines.append(remaining + ending)
+                break
+            line, remaining = _split_line(remaining, font, fs, width)
+            if ending and not remaining and len(line) > 1:
+                # Keep at least one character of the name with the suffix.
+                line, remaining = line[:-1], line[-1:]
+            lines.append(line)
+    return lines
+
+
 _SAFETY_H = 3.0 * mm   # 水平安全余白（左右各3mm）
 _SAFETY_V = 2.0 * mm   # 垂直安全余白（上下各2mm）
 _SAFETY_PLATE = 3.0 * mm  # 卓上プレート安全余白（上下左右各3mm）
@@ -421,7 +443,10 @@ def _draw_normal(c, x0, y0, w, h,
 
     effective_h = h - bc_reserve
     top_y    = y0 + effective_h - P - addr_fs * 0.85
-    bottom_y = y0 + P * 0.8   # 氏名／御中 が下回らない下限
+    bottom_y = y0 + P * 0.8   # 氏名が下回らない下限
+    company = company.strip()
+    company_suffix = _ORGANIZATION_SUFFIX if not person else ""
+    company_line = company + company_suffix
 
     def _layout(cv, comp: float) -> float:
         """郵便番号〜所属ブロックを描画（cv が None のときは計測のみ）し、
@@ -471,24 +496,19 @@ def _draw_normal(c, x0, y0, w, h,
             target_fs = 10.0
             if cv:
                 cv.setFillColor(black)
-            if "\n" not in company and stringWidth(company, font, target_fs) <= co_avail:
-                fs = _fit_text(company, font, co_max_fs, co_avail, min_size=target_fs)
+            if "\n" not in company and stringWidth(company_line, font, target_fs) <= co_avail:
+                fs = _fit_text(company_line, font, co_max_fs, co_avail, min_size=target_fs)
                 if cv:
                     cv.setFont(font, fs)
-                    cv.drawString(x0 + indent1, cur_y, company)
+                    cv.drawString(x0 + indent1, cur_y, company_line)
                 _sub(LH * 1.26, fs)
             else:
                 if cv:
                     cv.setFont(font, target_fs)
-                for seg in company.split("\n"):
-                    if not seg:
-                        continue
-                    rem = seg
-                    while rem:
-                        line, rem = _split_line(rem, font, target_fs, co_avail)
-                        if cv:
-                            cv.drawString(x0 + indent1, cur_y, line)
-                        _sub(target_fs + (LH * 0.9 - target_fs) * 0.25, target_fs)
+                for line in _wrap_company(company, font, target_fs, co_avail, company_suffix):
+                    if cv:
+                        cv.drawString(x0 + indent1, cur_y, line)
+                    _sub(target_fs + (LH * 0.9 - target_fs) * 0.25, target_fs)
                 _sub((target_fs + (LH * 0.9 - target_fs) * 0.25) * 0.2)
 
         # ── 所属・役職（10ptで1行、収まらなければ\n優先で折り返し）──
@@ -551,14 +571,6 @@ def _draw_normal(c, x0, y0, w, h,
             y_line1 = y_line2 + line_h_name
             c.drawString(x0 + indent2, y_line1, lines[0])
             c.drawString(x0 + indent2, y_line2, lines[1])
-    else:
-        gochu_fs = max(7.0, 10.0 * scale)
-        name_y   = max(y0 + P * 0.8, cur_y)
-        c.setFont(font, gochu_fs)
-        c.setFillColor(black)
-        gw = stringWidth("御中", font, gochu_fs)
-        c.drawString(x0 + w - P - gw, name_y, "御中")
-
     # ── バーコード描画 ────────────────────────────────────────────────
     if use_barcode:
         try:
@@ -652,7 +664,7 @@ def _draw_no_person(c, x0, y0, w, h, company, postal, addr1, addr2,
         _addr_layout(c, comp)
         return
 
-    gochu = " 御中"
+    gochu = _ORGANIZATION_SUFFIX
 
     # ── 事業所名（＋御中）のレイアウトを先に確定する ─────────────────
     single_line = None
@@ -665,28 +677,7 @@ def _draw_no_person(c, x0, y0, w, h, company, postal, addr1, addr2,
         # 10ptで1行に収まらない、または手動改行あり → 10ptで折り返す
         # 御中は最終行の末尾に付くよう、折り返しと同時に処理する
         co_fs   = 10.0
-        gochu_w = stringWidth(gochu, font, co_fs)
-
-        segments  = [s for s in company.split("\n") if s]
-        all_lines = []
-
-        for seg_idx, seg in enumerate(segments):
-            is_last = (seg_idx == len(segments) - 1)
-            rem = seg
-            while rem:
-                if is_last and stringWidth(rem + gochu, font, co_fs) <= co_avail:
-                    # 残り＋御中が1行に収まる → 最終行として確定
-                    all_lines.append(rem + gochu)
-                    rem = ""
-                else:
-                    line, rem = _split_line(rem, font, co_fs, co_avail)
-                    if is_last and not rem:
-                        # lineはco_availに収まるが御中が入らない
-                        # → lineを詰めて御中スペースを確保し、あふれ分をremへ戻す
-                        trimmed, rem = _split_line(line, font, co_fs, co_avail - gochu_w)
-                        all_lines.append(trimmed)
-                    else:
-                        all_lines.append(line)
+        all_lines = _wrap_company(company, font, co_fs, co_avail, gochu)
 
         n_gaps = max(0, len(all_lines) - 1)
         company_natural = n_gaps * LH * 0.9
@@ -831,36 +822,17 @@ def _draw_simple(c, x0, y0, w, h, company, font: str = "MSPGothic"):
     P       = 5.0 * mm
     inner_w = w - 2 * P
     co_fs   = 12.0
-    go_fs   = 11.0
     line_h  = co_fs * 1.5
-
-    # \n と自動折り返しで行分割（12ptで収まらなければ折り返し）
-    co_lines = []
-    for seg in (company or "").split("\n"):
-        if not seg:
-            continue
-        rem = seg
-        while rem:
-            line, rem = _split_line(rem, font, co_fs, inner_w)
-            co_lines.append(line)
-
+    co_lines = _wrap_company(company or "", font, co_fs, inner_w, _ORGANIZATION_SUFFIX)
     if not co_lines:
         return
 
-    gw     = stringWidth("御中", font, go_fs)
-    go_h   = go_fs * 1.5
-    # 事業所名ブロック＋御中を縦中央に配置
-    block_h = len(co_lines) * line_h + go_h
-    cur_y   = y0 + (h + block_h) / 2 - co_fs * 0.15
-
+    cur_y = y0 + h / 2 + (len(co_lines) - 1) * line_h / 2 - co_fs * 0.35
     c.setFillColor(black)
     c.setFont(font, co_fs)
     for line in co_lines:
         c.drawString(x0 + P, cur_y, line)
         cur_y -= line_h
-
-    c.setFont(font, go_fs)
-    c.drawString(x0 + w - P - gw, cur_y, "御中")
 
 
 # ── プレートモード ──────────────────────────────────────────────────────
