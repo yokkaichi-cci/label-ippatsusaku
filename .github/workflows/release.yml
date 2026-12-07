@@ -55,6 +55,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           name: "ラベル一発作成 v${{ steps.ver.outputs.VERSION }}"
+          body_path: docs/releases/${{ github.ref_name }}.md
           body: |
             ## ラベル一発作成 v${{ steps.ver.outputs.VERSION }}
 
