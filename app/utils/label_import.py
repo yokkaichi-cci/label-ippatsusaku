@@ -198,7 +198,7 @@ _DIR_POSTAL   = {"郵便番号", "postal", "zip"}
 _DIR_ADDR1    = {"住所", "住所1", "address", "address1"}
 _DIR_ADDR2    = {"住所2", "address2"}
 _DIR_TITLE    = {"肩書", "所属", "役職", "部署", "所属・役職", "title", "department"}
-_DIR_PERSON   = {"氏名", "名前", "担当者", "person", "name"}
+_DIR_PERSON   = {"氏名", "名前", "担当者", "代表者名", "代表者氏名", "person", "name"}
 
 # 列数ごとのフォールバック順（ヘッダーなし時）
 _FALLBACK_COLS = {

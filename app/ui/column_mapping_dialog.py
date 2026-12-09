@@ -36,10 +36,10 @@ class ColumnMappingDialog(QDialog):
     ]
 
     _REQUIRED_BY_MODE: dict[str, set] = {
-        "normal":    {"company_name", "address1", "person_name"},
+        "normal":    {"person_name"},
         "no_person": {"company_name", "address1"},
         "simple":    {"company_name"},
-        "nametag":   {"company_name", "person_name"},
+        "nametag":   {"person_name"},
         "split4":    {"company_name"},
     }
 

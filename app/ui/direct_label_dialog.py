@@ -1272,7 +1272,7 @@ class DirectLabelDialog(QDialog):
                 title       =_get("title"),
                 person_name =_get("person_name"),
             )
-            if dr.company_name:
+            if dr.company_name.strip() or dr.person_name.strip():
                 rows.append(dr)
         self._fill_rows(rows)
 
